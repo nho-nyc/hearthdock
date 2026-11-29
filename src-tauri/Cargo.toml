@@ -4,7 +4,7 @@ resolver = "2"
 
 [package]
 name = "hearthdock"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 description = "Open-source desktop companion for Windows"
 authors = ["Hearthdock contributors"]
 license = "MIT"

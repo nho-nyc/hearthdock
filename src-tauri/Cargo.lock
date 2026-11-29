@@ -1583,7 +1583,7 @@ dependencies = [
 
 [[package]]
 name = "hearthdock"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "hearth-core",
  "hearth-platform",
