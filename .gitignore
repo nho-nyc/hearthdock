@@ -1,0 +1,12 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+.DS_Store
+Thumbs.db

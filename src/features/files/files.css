@@ -1,0 +1,84 @@
+.files {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 220px;
+}
+.files nav {
+  padding: var(--space-3) var(--space-2);
+  border-right: 1px solid var(--line);
+}
+.files nav button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 7px var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.files button[aria-current='true'],
+.files button[aria-selected='true'] {
+  background: rgb(var(--accent-rgb) / 0.18);
+}
+.files main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+}
+.files .search {
+  flex: none;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+.files ul {
+  list-style: none;
+  overflow: auto;
+}
+.files li button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 72px 80px;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 5px var(--space-2);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.files li button:hover {
+  background: var(--hover);
+}
+.files .name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.files aside {
+  padding: var(--space-4);
+  border-left: 1px solid var(--line);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.files-actions {
+  margin: var(--space-3) 0;
+}
+.files pre {
+  font:
+    var(--text-xs) / 1.5 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  user-select: text;
+}
+@media (max-width: 760px) {
+  .files {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+  .files aside {
+    display: none;
+  }
+}

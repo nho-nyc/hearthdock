@@ -1,0 +1,41 @@
+[workspace]
+members = [".", "core", "platform"]
+resolver = "2"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "allow"
+
+[package]
+name = "hearthdock"
+version = "0.1.0"
+description = "Open-source desktop companion for Windows"
+authors = ["Hearthdock contributors"]
+license = "MIT"
+repository = "https://github.com/nho-nyc/hearthdock"
+edition = "2021"
+
+[lib]
+name = "hearthdock_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-log = "2"
+tauri-plugin-single-instance = "2"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hearth-core = { path = "core" }
+hearth-platform = { path = "platform" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"

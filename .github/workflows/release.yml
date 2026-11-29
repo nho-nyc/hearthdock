@@ -1,0 +1,43 @@
+# Builds, re-verifies and publishes a release. Tags containing "-" (such as
+# v0.1.0-alpha.1) are marked as pre-releases.
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --locked -p hearth-core -p hearth-platform --manifest-path src-tauri/Cargo.toml -- --test-threads=1
+      - run: npm run tauri build
+      - name: End-to-end smoke test
+        shell: pwsh
+        run: ./scripts/smoke.ps1 -Exe src-tauri/target/release/hearthdock.exe
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $installer = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          $hash = (Get-FileHash $installer).Hash.ToLower()
+          Set-Content SHA256SUMS.txt "$hash  $($installer.Name)"
+          $notes = Get-Content docs/RELEASE_NOTES.md -Raw
+          Set-Content notes.md $notes
+          $flags = @()
+          if ($env:TAG -like '*-*') { $flags += '--prerelease' }
+          gh release create $env:TAG $installer.FullName SHA256SUMS.txt --title "Hearthdock $env:TAG" --notes-file notes.md --verify-tag @flags

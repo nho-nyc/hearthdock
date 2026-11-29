@@ -1,0 +1,37 @@
+.media-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  width: 100%;
+}
+.media-card img,
+.media-art {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+.media-art {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.16);
+}
+.media-text {
+  display: grid;
+  min-width: 0;
+}
+.media-text strong,
+.media-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.media-buttons {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}

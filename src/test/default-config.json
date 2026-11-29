@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "general": {
+    "onboarded": false
+  },
+  "appearance": {
+    "mode": "dark",
+    "theme": "ember",
+    "accent": "",
+    "transparency": 0.16,
+    "animation": 1.0
+  },
+  "dock": {
+    "enabled": true,
+    "position": "bottom",
+    "iconSize": 46,
+    "spacing": 8,
+    "magnification": true,
+    "magnificationScale": 1.35,
+    "autoHide": false,
+    "showRunning": true,
+    "style": "glass",
+    "monitor": "",
+    "pins": []
+  },
+  "topbar": {
+    "enabled": false,
+    "position": "top",
+    "showClock": true,
+    "showDate": true,
+    "showBattery": true,
+    "showNetwork": true,
+    "showVolume": true,
+    "showMedia": true,
+    "clock24h": true,
+    "monitor": ""
+  },
+  "launcher": {
+    "layout": "grid",
+    "hotkey": "Alt+Space",
+    "favorites": [],
+    "recent": [],
+    "categoryOverrides": {}
+  },
+  "widgets": {
+    "instances": [
+      {
+        "id": "welcome-clock",
+        "kind": "clock",
+        "x": 80,
+        "y": 80,
+        "width": 280,
+        "height": 150,
+        "visible": true,
+        "locked": false,
+        "background": "glass",
+        "config": {}
+      }
+    ],
+    "layouts": {}
+  },
+  "island": {
+    "enabled": true,
+    "showMedia": true,
+    "showTimers": true,
+    "batteryAlerts": true,
+    "hideWhenIdle": false,
+    "expandOnHover": true
+  },
+  "visualizer": {
+    "mode": "bars",
+    "sensitivity": 1.0,
+    "color": "",
+    "barCount": 32,
+    "smoothing": 0.65
+  },
+  "performance": {
+    "monitorIntervalMs": 2000,
+    "visualizerFps": 30,
+    "pauseVisualizerOnBattery": true
+  }
+}

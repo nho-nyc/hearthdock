@@ -1,0 +1,15 @@
+[package]
+name = "hearth-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Platform-independent logic for Hearthdock"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rustfft = "6"
+sysinfo = "0.39"
+
+[dev-dependencies]
+tempfile = "3"

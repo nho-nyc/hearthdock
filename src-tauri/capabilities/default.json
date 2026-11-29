@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimal window and event permissions. No filesystem, shell or HTTP plugins are exposed to the webview.",
+  "windows": ["dock", "topbar", "island", "launcher", "settings", "files", "widget-*"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging"
+  ]
+}

@@ -1,0 +1,87 @@
+.settings {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+.settings > nav {
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--line);
+  overflow: auto;
+}
+.settings h1 {
+  font: 650 var(--text-lg) var(--font-display);
+  padding: 0 var(--space-2) var(--space-3);
+}
+.settings > nav button {
+  display: block;
+  width: 100%;
+  padding: 7px var(--space-3);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.settings > nav button:hover {
+  background: var(--hover);
+}
+.settings > nav button[aria-current='true'] {
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: var(--ink);
+  font-weight: 600;
+}
+.settings > main {
+  overflow: auto;
+  padding: var(--space-6);
+}
+.settings > main > * {
+  max-width: 680px;
+}
+.settings h2 {
+  font: 600 var(--text-xl) var(--font-display);
+  margin-bottom: var(--space-4);
+}
+.welcome {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.warning {
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+}
+.slider-value {
+  min-width: 48px;
+  text-align: right;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+.theme-grid button {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.theme-grid button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.swatch {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 70px;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.swatch i {
+  flex: 1;
+  height: 55%;
+  border-radius: 5px;
+}
