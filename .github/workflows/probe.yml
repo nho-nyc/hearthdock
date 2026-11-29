@@ -1,0 +1,11 @@
+name: probe
+on:
+  push:
+    branches: [ci-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - run: rustc --version; node --version
