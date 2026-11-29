@@ -102,6 +102,18 @@ describe('views', () => {
     expect(JSON.stringify(called('update_widget')[0])).toContain('Buy milk')
   })
 
+  it('keeps typed countdown text while saving after a pause', async () => {
+    config.widgets.instances = [{ ...config.widgets.instances[0]!, id: 'c', kind: 'countdown' }]
+    await show('widget', 'c')
+    const name = (await screen.findByLabelText('Countdown name')) as HTMLInputElement
+    for (const value of ['N', 'Ne', 'New']) fireEvent.change(name, { target: { value } })
+    expect(name.value).toBe('New')
+    expect(called('update_widget')).toEqual([])
+    fireEvent.blur(name)
+    await waitFor(() => expect(called('update_widget')).toHaveLength(1))
+    expect(JSON.stringify(called('update_widget')[0])).toContain('"title":"New"')
+  })
+
   it('renders every settings section without errors', async () => {
     await show('settings')
     const nav = await screen.findByRole('navigation', { name: 'Settings sections' })

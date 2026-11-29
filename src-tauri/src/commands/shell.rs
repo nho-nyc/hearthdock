@@ -117,6 +117,9 @@ pub fn open_log_folder(app: AppHandle) -> Result<(), String> {
 pub fn frontend_ready(window: WebviewWindow, state: State<'_, AppState>) {
     log::info!("window ready: {}", window.label());
     lock(&state.ready_windows).insert(window.label().to_string());
+    lock(&state.ready_after_ms)
+        .entry(window.label().to_string())
+        .or_insert(state.started.elapsed().as_millis() as u64);
 }
 
 #[tauri::command]

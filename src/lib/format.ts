@@ -27,3 +27,10 @@ export function formatTime(date: Date, hour24: boolean, seconds = false): string
     hourCycle: hour24 ? 'h23' : 'h12',
   })
 }
+
+/** A coarse estimate such as "3 h 20 min". */
+export function formatHours(totalSeconds: number): string {
+  const minutes = Math.max(0, Math.round(totalSeconds / 60))
+  const hours = Math.floor(minutes / 60)
+  return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`
+}

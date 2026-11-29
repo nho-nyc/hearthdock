@@ -3,6 +3,8 @@ import { Row, Section, Select, Toggle } from '../../../components/controls'
 import { api } from '../../../ipc/api'
 import type { Widget } from '../../../ipc/types'
 import { applyConfig, updateConfig, useConfig } from '../../../stores/config'
+import { notify } from '../../../stores/toasts'
+import { applyLayout } from '../../widgets/layouts'
 import { widgetDefinition, WIDGETS } from '../../widgets/registry'
 import { BACKGROUNDS } from './shared'
 
@@ -69,7 +71,7 @@ export function WidgetSettings() {
       <Section title="Saved widget layouts">
         <Row
           label="Save current arrangement"
-          hint="A layout includes each widget’s position and content."
+          hint="Applying a layout moves widgets back. It never deletes or rolls back their content."
         >
           <input
             className="field"
@@ -96,9 +98,11 @@ export function WidgetSettings() {
           <Row key={layout} label={layout}>
             <button
               className="button"
-              onClick={() =>
-                void updateConfig({ widgets: { instances: widgets.layouts[layout]! } })
-              }
+              onClick={() => {
+                const next = applyLayout(widgets.instances, widgets.layouts[layout]!, MAX_WIDGETS)
+                if (next) void updateConfig({ widgets: { instances: next } })
+                else notify('Remove a widget first: this layout would exceed the limit.')
+              }}
             >
               Apply
             </button>

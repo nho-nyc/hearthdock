@@ -2,6 +2,7 @@
 use super::com::error;
 use crate::types::{MediaAction, MediaState};
 use base64::Engine;
+use std::sync::Mutex;
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession as Session,
     GlobalSystemMediaTransportControlsSessionManager as Manager,
@@ -10,6 +11,20 @@ use windows::Media::Control::{
 use windows::Storage::Streams::{DataReader, IRandomAccessStreamReference};
 
 const MAX_ART_BYTES: u64 = 4 * 1024 * 1024;
+
+/// Artwork of the current track, so that polling does not re-read the image each time.
+static ART_CACHE: Mutex<Option<(String, String)>> = Mutex::new(None);
+
+fn cached_art(key: String, read: impl FnOnce() -> Option<String>) -> Option<String> {
+    let mut cache = ART_CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, art)) = cache.as_ref().filter(|(k, _)| *k == key) {
+        return Some(art.clone());
+    }
+    // A miss is not cached: some players publish artwork a moment after the title.
+    let art = read()?;
+    *cache = Some((key, art.clone()));
+    Some(art)
+}
 
 fn current_session() -> Result<Option<Session>, String> {
     let manager = Manager::RequestAsync()
@@ -57,13 +72,21 @@ pub fn media_state() -> Result<Option<MediaState>, String> {
         .GetPlaybackInfo()
         .map_err(|e| error("read playback", e))?;
     let controls = info.Controls().ok();
+    let title = text(properties.Title());
+    let artist = text(properties.Artist());
+    let album = text(properties.AlbumTitle());
+    let source = text(session.SourceAppUserModelId());
+    let track = [&source, &title, &artist, &album]
+        .map(String::as_str)
+        .join("\u{1f}");
+    let art = cached_art(track, || properties.Thumbnail().ok().and_then(read_art));
     Ok(Some(MediaState {
-        title: text(properties.Title()),
-        artist: text(properties.Artist()),
-        album: text(properties.AlbumTitle()),
+        title,
+        artist,
+        album,
         playing: info.PlaybackStatus().is_ok_and(|s| s == Status::Playing),
-        source: text(session.SourceAppUserModelId()),
-        art: properties.Thumbnail().ok().and_then(read_art),
+        source,
+        art,
         can_next: controls
             .as_ref()
             .and_then(|c| c.IsNextEnabled().ok())

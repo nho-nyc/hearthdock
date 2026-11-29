@@ -298,6 +298,16 @@ fn hex_color(value: &mut String) {
     }
 }
 
+/// UNC and device paths. Merely reading an icon from one can make Windows send the
+/// user's credentials to that server, so an imported file must not be able to add them.
+pub fn is_network_path(path: &str) -> bool {
+    let mut chars = path.chars();
+    matches!(
+        (chars.next(), chars.next()),
+        (Some('\\' | '/'), Some('\\' | '/'))
+    )
+}
+
 pub fn is_valid_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
@@ -367,6 +377,7 @@ impl Config {
             is_valid_id(&p.id)
                 && ["app", "folder", "file"].contains(&p.kind.as_str())
                 && !p.target.is_empty()
+                && (p.kind == "app" || !is_network_path(&p.target))
                 && p.target.len() <= 1024
                 && seen.insert(p.id.clone())
         });
@@ -522,6 +533,26 @@ mod tests {
             ]}}))
             .unwrap();
         assert_eq!(next.widgets.instances.len(), 1);
+    }
+
+    #[test]
+    fn network_and_device_path_pins_are_dropped() {
+        let pins: Vec<_> = [
+            r"\\server\share",
+            "//server/share",
+            r"\\?\UNC\s\x",
+            r"\/s/x",
+            r"C:\ok",
+        ]
+        .iter()
+        .enumerate()
+        .map(|(i, t)| json!({"id": format!("p{i}"), "kind": "folder", "target": t, "label": "x"}))
+        .collect();
+        let next = Config::initial()
+            .patched(&json!({"dock": {"pins": pins}}))
+            .unwrap();
+        assert_eq!(next.dock.pins.len(), 1);
+        assert_eq!(next.dock.pins[0].target, r"C:\ok");
     }
 
     #[test]

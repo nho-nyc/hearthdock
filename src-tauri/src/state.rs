@@ -26,6 +26,9 @@ pub struct Catalog {
 }
 
 pub struct AppState {
+    pub started: Instant,
+    /// Milliseconds from start until each window first reported ready.
+    pub ready_after_ms: Mutex<HashMap<String, u64>>,
     config: Arc<Mutex<Config>>,
     store: Arc<Store>,
     save_requests: Sender<()>,
@@ -75,6 +78,8 @@ impl AppState {
         }
 
         Ok(Self {
+            started: Instant::now(),
+            ready_after_ms: Mutex::default(),
             config,
             store,
             save_requests,

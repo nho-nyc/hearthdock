@@ -33,6 +33,7 @@ pub fn start(app: AppHandle) {
         let report = serde_json::json!({
             "windows": windows,
             "ready": ready,
+            "readyAfterMs": *lock(&state.ready_after_ms),
             "apps": apps,
             "scanError": scan_error,
             "iconsCached": lock(&state.icons).len(),

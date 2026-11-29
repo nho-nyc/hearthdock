@@ -1,3 +1,4 @@
+import { useDraft } from '../../../hooks/useDraft'
 import { useNow } from '../../../hooks/useNow'
 import { parseTarget, remaining } from '../countdown'
 import type { WidgetProps } from '../types'
@@ -5,6 +6,7 @@ import type { WidgetProps } from '../types'
 export function CountdownWidget({ widget, save }: WidgetProps) {
   const now = useNow(1000)
   const title = typeof widget.config.title === 'string' ? widget.config.title : ''
+  const name = useDraft(title, (next) => save({ ...widget.config, title: next }))
   const value = typeof widget.config.target === 'string' ? widget.config.target : ''
   const target = parseTarget(value)
   const left = target === null ? null : remaining(target, now.getTime())
@@ -15,8 +17,9 @@ export function CountdownWidget({ widget, save }: WidgetProps) {
         aria-label="Countdown name"
         placeholder="Countdown name"
         maxLength={60}
-        value={title}
-        onChange={(e) => save({ ...widget.config, title: e.target.value })}
+        value={name.text}
+        onChange={(e) => name.change(e.target.value)}
+        onBlur={name.flush}
       />
       {left === null ? (
         <p className="muted">Pick a date and time.</p>

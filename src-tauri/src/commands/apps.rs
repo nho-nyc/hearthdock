@@ -1,7 +1,7 @@
 //! Application catalog, launching and dock pins.
 use crate::state::{lock, AppState};
 use hearth_core::apps::AppEntry;
-use hearth_core::config::{Config, Pin, MAX_PINS};
+use hearth_core::config::{is_network_path, Config, Pin, MAX_PINS};
 use hearth_core::paths::{display_path, is_runnable, resolve_within};
 use hearth_platform::RunningApp;
 use serde::Serialize;
@@ -173,6 +173,9 @@ pub fn activate_app(app: AppHandle, state: State<'_, AppState>, id: String) -> R
 }
 
 fn add_path_pin(app: &AppHandle, state: &AppState, path: &Path) -> Result<Config, String> {
+    if is_network_path(&display_path(path)) {
+        return Err("network locations cannot be pinned".into());
+    }
     let kind = if path.is_dir() { "folder" } else { "file" };
     let label = path
         .file_stem()
@@ -243,7 +246,8 @@ fn find_pin(state: &AppState, pin_id: &str) -> Result<Pin, String> {
 
 #[tauri::command(async)]
 pub fn pin_icon(state: State<'_, AppState>, pin_id: String) -> Option<String> {
-    let pin = find_pin(&state, &pin_id).ok()?;
+    // App pins hold an application id, not a path; they use `app_icon`.
+    let pin = find_pin(&state, &pin_id).ok().filter(|p| p.kind != "app")?;
     cached_icon(&state, format!("path:{}", pin.target), || {
         hearth_platform::path_icon(Path::new(&pin.target), ICON_SIZE)
     })

@@ -7,9 +7,10 @@ import { readableOn, themeVariables } from '../features/theme/apply'
 import { smooth } from '../features/visualizer/draw'
 import { monthGrid } from '../features/widgets/calendar'
 import { parseTarget, remaining } from '../features/widgets/countdown'
+import { applyLayout } from '../features/widgets/layouts'
 import { addTask, readTasks } from '../features/widgets/todo'
-import type { AppEntry, Pin } from '../ipc/types'
-import { formatBytes, formatDuration, percent } from '../lib/format'
+import type { AppEntry, Pin, Widget } from '../ipc/types'
+import { formatBytes, formatDuration, formatHours, percent } from '../lib/format'
 import defaults from './default-config.json'
 
 const app = (id: string, name: string, category = 'Other'): AppEntry => ({
@@ -153,6 +154,27 @@ describe('widgets', () => {
   })
 })
 
+describe('saved layouts', () => {
+  const widget = (id: string, x: number, text: string) => ({
+    ...(defaults.widgets.instances[0] as unknown as Widget),
+    id,
+    x,
+    config: { text },
+  })
+  it('restores positions but never rolls back or deletes content', () => {
+    const result = applyLayout(
+      [widget('a', 500, 'new words'), widget('b', 9, 'added later')],
+      [widget('a', 10, 'old words')],
+      12,
+    )!
+    expect(result[0]).toMatchObject({ id: 'a', x: 10, config: { text: 'new words' } })
+    expect(result[1]).toMatchObject({ id: 'b', visible: false, config: { text: 'added later' } })
+  })
+  it('refuses instead of truncating when over the limit', () => {
+    expect(applyLayout([widget('b', 0, '')], [widget('a', 0, '')], 1)).toBeNull()
+  })
+})
+
 describe('formatting, themes and files', () => {
   it('formats sizes and durations', () => {
     expect(formatBytes(0)).toBe('0 B')
@@ -160,6 +182,7 @@ describe('formatting, themes and files', () => {
     expect(formatDuration(59.2)).toBe('1:00')
     expect(formatDuration(3661)).toBe('1:01:01')
     expect(percent(1, 0)).toBe(0)
+    expect(formatHours(12_000)).toBe('3 h 20 min')
   })
   it('chooses readable text on accents and honours a custom one', () => {
     expect(readableOn('#ffffff')).toBe('#111014')

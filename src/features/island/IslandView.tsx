@@ -23,7 +23,13 @@ export function IslandView() {
   const [notices, setNotices] = useState<Notice[]>([])
   const [history, setHistory] = useState<Notice[]>([])
   const [expanded, setExpanded] = useState(false)
-  const now = useNow(1000)
+  // Tick every second only while something is counting; otherwise the clock needs minutes.
+  const counting =
+    activity !== null ||
+    config.widgets.instances.some(
+      (w) => w.kind === 'countdown' && (parseTarget(w.config.target) ?? 0) > Date.now(),
+    )
+  const now = useNow(counting ? 1000 : 60_000)
   const notice = notices[0] ?? null
   const nextId = useRef(0)
   const hover = useRef<ReturnType<typeof setTimeout>>(undefined)

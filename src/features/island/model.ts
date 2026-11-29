@@ -29,7 +29,7 @@ export const SIZES: Record<IslandState, [number, number]> = {
   notification: [340, 52],
   timer: [190, 36],
   focus: [210, 36],
-  expanded: [400, 232],
+  expanded: [400, 216],
 }
 
 export const LOW_BATTERY = [20, 10, 5]

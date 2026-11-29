@@ -50,7 +50,7 @@ $widgets = @(
 )
 
 $scenarios = @(
-  @{ name = 'desktop'; open = ''; mode = 'dark'; widgets = $widgets; seconds = 30; expect = @('dock', 'island', 'topbar') + ($widgets | ForEach-Object { "widget-$($_.id)" }) },
+  @{ name = 'desktop'; open = ''; mode = 'dark'; widgets = $widgets; seconds = 45; expect = @('dock', 'island', 'topbar') + ($widgets | ForEach-Object { "widget-$($_.id)" }) },
   @{ name = 'settings'; open = 'settings'; mode = 'dark'; widgets = @(); seconds = 20; expect = @('dock', 'settings') },
   @{ name = 'launcher'; open = 'launcher'; mode = 'dark'; widgets = @(); seconds = 20; expect = @('dock', 'launcher') },
   @{ name = 'files-light'; open = 'files'; mode = 'light'; widgets = @(); seconds = 20; expect = @('dock', 'files') }
@@ -85,7 +85,9 @@ foreach ($s in $scenarios) {
   Start-Sleep -Seconds 2
   $started = Get-Date
   $process = Start-Process -FilePath $Exe -PassThru
-  Start-Sleep -Seconds ($s.seconds - 2)
+  # Sample well before the app's exit timer: the first process query can be slow.
+  Start-Sleep -Seconds ($s.seconds - 12)
+  $null = Get-CimInstance Win32_Process
   $memory = $null
   if (-not $process.HasExited) {
     Save-Screen (Join-Path $Out "$($s.name).png")
@@ -109,10 +111,12 @@ foreach ($s in $scenarios) {
   $problems = @()
   if ($missing.Count) { $problems += "windows not ready: $($missing -join ', ')" }
   if (@($r.frontendErrors).Count) { $problems += "ui errors: $($r.frontendErrors -join ' | ')" }
+  if (-not $memory -or $memory.processes -lt 1) { $problems += 'no resource sample was taken' }
   if ($r.apps -lt 5) { $problems += "only $($r.apps) apps found ($($r.scanError))" }
   if ($problems.Count) { Write-Host "FAIL $($s.name): $($problems -join '; ')"; $failed = $true }
   else { Write-Host "PASS $($s.name)" }
   Write-Host (Get-Content $report -Raw)
+  Write-Host "startup ms: $($r.readyAfterMs | ConvertTo-Json -Compress)"
   Write-Host "resources: $($memory | ConvertTo-Json -Compress)"
   $summary += @{ scenario = $s.name; passed = ($problems.Count -eq 0); windows = @($r.ready).Count; apps = $r.apps; resources = $memory }
 }
