@@ -2,9 +2,6 @@
 members = [".", "core", "platform"]
 resolver = "2"
 
-[workspace.lints.rust]
-unsafe_op_in_unsafe_fn = "allow"
-
 [package]
 name = "hearthdock"
 version = "0.1.0"

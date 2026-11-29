@@ -85,8 +85,9 @@ unsafe fn read_bitmap(bitmap: HBITMAP) -> Result<(Vec<u8>, u32, u32), String> {
 
 /// The shell hands back premultiplied BGRA; PNG wants straight RGBA.
 fn to_straight_rgba(buffer: &mut [u8]) {
-    let has_alpha = buffer.chunks_exact(4).any(|p| p[3] != 0);
-    for pixel in buffer.chunks_exact_mut(4) {
+    let (pixels, _) = buffer.as_chunks_mut::<4>();
+    let has_alpha = pixels.iter().any(|p| p[3] != 0);
+    for pixel in pixels {
         pixel.swap(0, 2);
         if !has_alpha {
             pixel[3] = 255;
