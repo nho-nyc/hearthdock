@@ -1,7 +1,7 @@
 # Changelog
 
-## 0.1.0-alpha.1 — 2026-11-30
-First public alpha.
+## 0.1.0-alpha.1 — not yet released
+Will be the first public alpha.
 
 ### Added
 - Dock with pins, running indicators, reordering, magnification, auto-hide, four edges

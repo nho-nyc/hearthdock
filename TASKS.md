@@ -30,4 +30,9 @@ exercised on Windows, see [docs/TESTING.md](docs/TESTING.md).
 ## Blocked
 - Screenshots in the repository: the development environment could not download CI
   artifacts ([docs/SCREENSHOTS.md](docs/SCREENSHOTS.md))
+- Publishing `v0.1.0-alpha.1`: pushing a tag from the development environment was refused
+  (HTTP 403). A maintainer can run `git tag -a v0.1.0-alpha.1 -m "0.1.0-alpha.1"` on `main`
+  and `git push origin v0.1.0-alpha.1`; the Release workflow then builds, tests and
+  publishes a pre-release. That workflow has not run yet
+- Repository topics: setting them was refused (HTTP 403)
 - Code signing: no certificate
